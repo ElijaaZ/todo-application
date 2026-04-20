@@ -8,17 +8,20 @@ exports.createNote = async (req, res) => {
       return res.status(400).json({ message: "Title is required" });
     }
 
-    const noteData = {
+    const note = new Note({
       title,
       description,
-    };
+    });
 
-    const note = new Note(noteData);
     const savedNote = await note.save();
 
     return res.status(201).json(savedNote);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("createNote error:", error);
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
   }
 };
 
@@ -27,8 +30,12 @@ exports.getAllNotes = async (_req, res) => {
     const notes = await Note.find();
 
     return res.status(200).json(notes);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("getAllNotes error:", error);
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
   }
 };
 
@@ -40,14 +47,20 @@ exports.updateNote = async (req, res) => {
     const updatedNote = await Note.findByIdAndUpdate(
       id,
       { title, description },
-      { new: true }
+      { new: true, runValidators: true },
     );
-    if (updatedNote) {
+
+    if (!updatedNote) {
       return res.status(404).json({ message: "Note not found" });
     }
+
     return res.status(200).json(updatedNote);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("updateNote error:", error);
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
   }
 };
 
@@ -62,7 +75,11 @@ exports.deleteNote = async (req, res) => {
     }
 
     return res.status(200).json({ message: "Note deleted successfully" });
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("deleteNote error:", error);
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
   }
 };

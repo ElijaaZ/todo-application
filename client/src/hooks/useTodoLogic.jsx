@@ -20,7 +20,11 @@ const useTodoLogic = () => {
         method: "GET",
       });
 
-      if (!response.ok) throw new Error("Failed to fetch todos");
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Backend error:", errorData);
+        throw new Error(errorData.message || "Failed to fetch todos");
+      }
 
       const data = await response.json();
       setTodos(data);
@@ -85,8 +89,8 @@ const useTodoLogic = () => {
       if (response.ok) {
         setTodos((prev) =>
           prev.map((todo) =>
-            todo._id === id ? { ...todo, ...updatedData } : todo
-          )
+            todo._id === id ? { ...todo, ...updatedData } : todo,
+          ),
         );
       } else {
         console.error("Update failed:", data);

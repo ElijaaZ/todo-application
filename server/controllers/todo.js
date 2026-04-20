@@ -22,18 +22,26 @@ exports.createTodo = async (req, res) => {
     const savedTodo = await todo.save();
 
     return res.status(201).json(savedTodo);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("createTodo error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
   }
 };
 
 exports.getAllTodos = async (_req, res) => {
   try {
+    console.log("Todo db:", Todo.db.name);
+    console.log("Todo collection:", Todo.collection.name);
     const todos = await Todo.find();
 
     return res.status(200).json(todos);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("getAllTodos error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
   }
 };
 
@@ -49,7 +57,10 @@ exports.deleteTodo = async (req, res) => {
 
     return res.status(200).json({ message: "Todo deleted successfully" });
   } catch (error) {
-    return res.status(500).json({ message: "Server error" });
+    console.error("deleteTodo error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
   }
 };
 
@@ -61,7 +72,7 @@ exports.updateTodo = async (req, res) => {
     const updatedTodo = await Todo.findByIdAndUpdate(
       id,
       { title, description, date, completed },
-      { new: true }
+      { new: true },
     );
 
     if (!updatedTodo) {
@@ -69,7 +80,10 @@ exports.updateTodo = async (req, res) => {
     }
 
     return res.status(200).json(updatedTodo);
-  } catch {
-    return res.status(500).json({ message: "Server error" });
+  } catch (error) {
+    console.error("updateTodo error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
   }
 };

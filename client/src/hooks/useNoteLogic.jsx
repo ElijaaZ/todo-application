@@ -7,10 +7,20 @@ const useNoteLogic = () => {
   const fetchNotes = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/allnotes`);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Backend error:", errorData);
+        throw new Error(
+          errorData.message || `Failed to fetch notes: ${response.status}`,
+        );
+      }
+
       const data = await response.json();
-      setNotes(data);
+      setNotes(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Error fetching notes:", err);
+      setNotes([]);
     }
   };
 
@@ -48,8 +58,8 @@ const useNoteLogic = () => {
       if (response.ok) {
         setNotes((prev) =>
           prev.map((note) =>
-            note._id === id ? { ...note, ...updatedData } : note
-          )
+            note._id === id ? { ...note, ...updatedData } : note,
+          ),
         );
       } else {
         console.error("Update failed", data);

@@ -1,12 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import Todos from "../components/todos/Todos";
 
 const Home = () => {
-  const [showModal, setShowModal] = useState(false);
-
   return (
     <>
-      <Todos openModal={() => setShowModal(true)} />
+      <Todos openModal={() => {}} />
     </>
   );
 };

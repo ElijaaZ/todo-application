@@ -19,7 +19,7 @@ app.use(
   cors({
     origin: allowedOrigins,
     credentials: true,
-  })
+  }),
 ); // Gör att din frontend kan kommunicera med din backend
 
 // Middleware
@@ -27,9 +27,11 @@ app.use(express.json()); // Hanterar JSON-body i POST-begäran
 
 // db connection
 mongoose
-  .connect(process.env.MONGODB_URI, {})
-  .then(() => console.log("**DB CONNECTED**"))
-  .catch((error) => console.error("DB CONNECTION ERR => ", error));
+  .connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log("**DB CONNECTED**");
+  })
+  .catch((error) => console.error("DB CONNECTION ERR =>", error));
 
 app.get("/api/ping", (_req, res) => {
   res.status(200).json({ message: "pong" });
