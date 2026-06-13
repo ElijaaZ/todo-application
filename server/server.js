@@ -25,14 +25,6 @@ app.use(
 // Middleware
 app.use(express.json()); // Hanterar JSON-body i POST-begäran
 
-// db connection
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("**DB CONNECTED**");
-  })
-  .catch((error) => console.error("DB CONNECTION ERR =>", error));
-
 app.get("/api/ping", (_req, res) => {
   res.status(200).json({ message: "pong" });
 });
@@ -45,10 +37,24 @@ const noteRoutes = require("./routes/notes");
 app.use("/api", todoRoutes);
 app.use("/api", noteRoutes);
 
-//Port
+// db connection
 const port = process.env.PORT || 8000;
 
-// Starta servern
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+async function startServer() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    });
+
+    console.log("**DB CONNECTED**");
+
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  } catch (error) {
+    console.error("DB CONNECTION ERR =>", error);
+    process.exit(1);
+  }
+}
+
+startServer();
