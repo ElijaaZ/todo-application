@@ -1,4 +1,6 @@
 const Todo = require("../models/Todo");
+const asyncHandler = require("../utils/asyncHandler");
+const AppError = require("../utils/AppError");
 
 exports.createTodo = async (req, res) => {
   try {
@@ -30,39 +32,25 @@ exports.createTodo = async (req, res) => {
   }
 };
 
-exports.getAllTodos = async (_req, res) => {
-  try {
-    console.log("Todo db:", Todo.db.name);
-    console.log("Todo collection:", Todo.collection.name);
-    const todos = await Todo.find();
+exports.getAllTodos = asyncHandler(async (req, res) => {
+  const todos = await Todo.find();
 
-    return res.status(200).json(todos);
-  } catch (error) {
-    console.error("getAllTodos error:", error);
-    return res
-      .status(500)
-      .json({ message: "Server error", error: error.message });
+  res.status(200).json(todos);
+});
+
+exports.deleteTodo = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const deletedTodo = await Todo.findByIdAndDelete(id);
+
+  if (!deletedTodo) {
+    throw new AppError("Todo not found", 404);
   }
-};
 
-exports.deleteTodo = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const deletedTodo = await Todo.findByIdAndDelete(id);
-
-    if (!deletedTodo) {
-      return res.status(404).json({ message: "Todo not found" });
-    }
-
-    return res.status(200).json({ message: "Todo deleted successfully" });
-  } catch (error) {
-    console.error("deleteTodo error:", error);
-    return res
-      .status(500)
-      .json({ message: "Server error", error: error.message });
-  }
-};
+  res.status(200).json({
+    message: "Todo deleted successfully",
+  });
+});
 
 exports.updateTodo = async (req, res) => {
   try {
