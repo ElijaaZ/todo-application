@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
 
-// Controllers
 const {
   createTodo,
   getAllTodos,
@@ -9,9 +8,20 @@ const {
   updateTodo,
 } = require("../controllers/todo");
 
-router.post("/createtodo", createTodo);
-router.get("/alltodos", getAllTodos);
-router.delete("/deletetodo/:id", deleteTodo);
-router.put("/updatetodo/:id", updateTodo);
+const {
+  validateId,
+  validateCreateTodo,
+  validateUpdateTodo,
+} = require("../validators/todo");
+
+const validateRequest = require("../middleware/validateRequest");
+
+router.get("/", getAllTodos);
+
+router.post("/", validateCreateTodo, validateRequest, createTodo);
+
+router.patch("/:id", validateUpdateTodo, validateRequest, updateTodo);
+
+router.delete("/:id", validateId, validateRequest, deleteTodo);
 
 module.exports = router;

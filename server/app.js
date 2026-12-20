@@ -30,8 +30,8 @@ app.get("/api/ping", (_req, res) => {
 });
 
 // Routes
-app.use("/api", todoRoutes);
-app.use("/api", noteRoutes);
+app.use("/api/todos", todoRoutes);
+app.use("/api/notes", noteRoutes);
 
 // Error handling
 app.use(notFound);

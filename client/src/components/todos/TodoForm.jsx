@@ -1,8 +1,10 @@
 // src/components/TodoForm.jsx
 import React, { useState, useEffect } from "react";
 import styles from "../../styles/todos.module.css";
-import DatePicker from "react-datepicker";
+import DatePickerModule from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+
+const DatePicker = DatePickerModule.default ?? DatePickerModule;
 
 const TodoForm = ({ mode = "create", onSubmit, onClose, initialData = {} }) => {
   const [formData, setFormData] = useState({
@@ -13,7 +15,7 @@ const TodoForm = ({ mode = "create", onSubmit, onClose, initialData = {} }) => {
 
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(
-    mode === "edit" ? "Update Todo" : "Create Todo"
+    mode === "edit" ? "Update Todo" : "Create Todo",
   );
 
   useEffect(() => {

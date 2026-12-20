@@ -8,9 +8,20 @@ const {
   updateNote,
 } = require("../controllers/notes");
 
-router.post("/createnote", createNote);
-router.get("/allnotes", getAllNotes);
-router.delete("/deletenote/:id", deleteNote);
-router.put("/updatednote/:id", updateNote);
+const {
+  validateId,
+  validateCreateNote,
+  validateUpdateNote,
+} = require("../validators/notes");
+
+const validateRequest = require("../middleware/validateRequest");
+
+router.get("/", getAllNotes);
+
+router.post("/", validateCreateNote, validateRequest, createNote);
+
+router.patch("/:id", validateUpdateNote, validateRequest, updateNote);
+
+router.delete("/:id", validateId, validateRequest, deleteNote);
 
 module.exports = router;

@@ -6,7 +6,7 @@ const useNoteLogic = () => {
 
   const fetchNotes = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/allnotes`);
+      const response = await fetch(`${API_BASE_URL}/notes`);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -26,7 +26,7 @@ const useNoteLogic = () => {
 
   const createNote = async (formData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/createnote`, {
+      const response = await fetch(`${API_BASE_URL}/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -48,8 +48,8 @@ const useNoteLogic = () => {
 
   const updateNote = async (id, updatedData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/updatednote/${id}`, {
-        method: "PUT",
+      const response = await fetch(`${API_BASE_URL}/notes/${id}`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedData),
       });
@@ -71,7 +71,7 @@ const useNoteLogic = () => {
 
   const deleteNote = async (id) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/deletenote/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/notes/${id}`, {
         method: "DELETE",
       });
 

@@ -16,7 +16,7 @@ const useTodoLogic = () => {
 
   const fetchTodos = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/alltodos`, {
+      const response = await fetch(`${API_BASE_URL}/todos`, {
         method: "GET",
       });
 
@@ -37,7 +37,7 @@ const useTodoLogic = () => {
 
   const deleteTodo = async (id) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/deletetodo/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
         method: "DELETE",
       });
 
@@ -51,7 +51,7 @@ const useTodoLogic = () => {
 
   const createTodo = async (formData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/createtodo`, {
+      const response = await fetch(`${API_BASE_URL}/todos`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -76,8 +76,8 @@ const useTodoLogic = () => {
 
   const updateTodo = async (id, updatedData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/updatetodo/${id}`, {
-        method: "PUT",
+      const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
