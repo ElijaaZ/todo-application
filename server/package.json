@@ -1,24 +1,20 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "REST API for the TODO application",
+  "main": "app.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "body-parser": "^1.20.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-validator": "^7.2.1",
-    "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.13.1",
-    "server": "file:",
-    "vercel": "^39.2.5"
+    "todo-application": "file:.."
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

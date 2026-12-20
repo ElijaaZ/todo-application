@@ -86,17 +86,16 @@ const useTodoLogic = () => {
 
       const data = await response.json();
 
-      if (response.ok) {
-        setTodos((prev) =>
-          prev.map((todo) =>
-            todo._id === id ? { ...todo, ...updatedData } : todo,
-          ),
-        );
-      } else {
-        console.error("Update failed:", data);
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update todo");
       }
+
+      setTodos((prev) => prev.map((todo) => (todo._id === id ? data : todo)));
+
+      return true;
     } catch (error) {
       console.error("Error updating todo:", error);
+      return false;
     }
   };
 

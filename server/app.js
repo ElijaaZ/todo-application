@@ -9,16 +9,14 @@ const noteRoutes = require("./routes/notes");
 
 const app = express();
 
-const allowedOrigins = [
-  "https://eliastodoapp.vercel.app",
-  "http://localhost:3000",
-];
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-// Middleware
 app.use(
   cors({
     origin: allowedOrigins,
-    credentials: true,
   }),
 );
 

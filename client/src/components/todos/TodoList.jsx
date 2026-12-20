@@ -4,16 +4,7 @@ import { FaTrash } from "react-icons/fa";
 import { useModal } from "../context/ModalContext";
 
 const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
-  const [checkedItems, setCheckedItems] = useState(() => {
-    const stored = localStorage.getItem("checkedTodos");
-    return stored ? JSON.parse(stored) : {};
-  });
-
   const { openModal } = useModal();
-
-  useEffect(() => {
-    localStorage.setItem("checkedTodos", JSON.stringify(checkedItems));
-  }, [checkedItems]);
 
   const handleEditClick = (todo) => {
     openModal("edit-todo", {
@@ -41,12 +32,11 @@ const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
             <input
               type="checkbox"
               className={styles.checkbox}
-              checked={!!checkedItems[todo._id]}
-              onChange={() =>
-                setCheckedItems((prev) => ({
-                  ...prev,
-                  [todo._id]: !prev[todo._id],
-                }))
+              checked={todo.completed ?? false}
+              onChange={(e) =>
+                updateTodo(todo._id, {
+                  completed: e.target.checked,
+                })
               }
             />
             <div
