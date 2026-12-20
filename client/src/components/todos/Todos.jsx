@@ -7,43 +7,56 @@ import useTodoLogic from "../../hooks/useTodoLogic";
 
 const Todos = () => {
   const {
+    todos,
     currentItems,
     totalPages,
     currentPage,
     goToPage,
     expandedTodo,
-    toggleTodo,
     deleteTodo,
     updateTodo,
-    error,
     createTodo,
+    fetchTodos,
+    isLoading,
+    error,
   } = useTodoLogic();
 
   return (
     <>
       <Header createTodo={createTodo} />
-      <div className={styles.todos_container}>
-        {error && <p className={styles.errorText}>{error}</p>}
 
-        {!error && (
-          <h2 style={{ color: "white" }}>
-            {currentItems.length === 0 ? "No tasks found" : ""}
-          </h2>
+      <div className={styles.todos_container}>
+        {isLoading && (
+          <p className="request-status" role="status">
+            Loading tasks...
+          </p>
+        )}
+
+        {error && (
+          <div className="request-status" role="alert">
+            <p>{error}</p>
+            <button onClick={fetchTodos}>Reload tasks</button>
+          </div>
+        )}
+
+        {!isLoading && !error && todos.length === 0 && (
+          <p className="request-status">No tasks yet.</p>
         )}
 
         <TodoList
           todos={currentItems}
           expandedTodo={expandedTodo}
-          toggleTodo={toggleTodo}
           deleteTodo={deleteTodo}
           updateTodo={updateTodo}
         />
 
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          goToPage={goToPage}
-        />
+        {totalPages > 1 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            goToPage={goToPage}
+          />
+        )}
       </div>
     </>
   );

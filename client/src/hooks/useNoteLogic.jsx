@@ -1,102 +1,88 @@
-import { useState, useEffect } from "react";
-import API_BASE_URL from "../api/apiConfig";
+import { useState, useEffect, useCallback } from "react";
+import { apiRequest } from "../api/apiConfig";
 
 const useNoteLogic = () => {
   const [notes, setNotes] = useState([]);
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const fetchNotes = async () => {
+  const fetchNotes = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
     try {
-      const response = await fetch(`${API_BASE_URL}/notes`);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Backend error:", errorData);
-        throw new Error(
-          errorData.message || `Failed to fetch notes: ${response.status}`,
-        );
-      }
-
-      const data = await response.json();
-      setNotes(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error fetching notes:", err);
-      setNotes([]);
+      const data = await apiRequest("/notes");
+      setNotes(data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, []);
 
   const createNote = async (formData) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await response.json();
+    setError(null);
 
-      if (response.ok) {
-        setNotes((prev) => [...prev, data]);
-        return true;
-      } else {
-        console.error("Create note failed", data);
-        return false;
-      }
-    } catch (err) {
-      console.error("Create note error:", err);
+    try {
+      const note = await apiRequest("/notes", {
+        method: "POST",
+        body: formData,
+      });
+
+      setNotes((prev) => [...prev, note]);
+      return true;
+    } catch (error) {
+      setError(error.message);
       return false;
     }
   };
 
   const updateNote = async (id, updatedData) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/notes/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedData),
-      });
-      const data = await response.json();
+    setError(null);
 
-      if (response.ok) {
-        setNotes((prev) =>
-          prev.map((note) =>
-            note._id === id ? { ...note, ...updatedData } : note,
-          ),
-        );
-      } else {
-        console.error("Update failed", data);
-      }
-    } catch (err) {
-      console.error("Error updating note:", err);
+    try {
+      const note = await apiRequest(`/notes/${id}`, {
+        method: "PATCH",
+        body: updatedData,
+      });
+
+      setNotes((prev) => prev.map((item) => (item._id === id ? note : item)));
+
+      return true;
+    } catch (error) {
+      setError(error.message);
+      return false;
     }
   };
 
   const deleteNote = async (id) => {
+    setError(null);
+
     try {
-      const response = await fetch(`${API_BASE_URL}/notes/${id}`, {
+      await apiRequest(`/notes/${id}`, {
         method: "DELETE",
       });
 
-      if (response.ok) {
-        setNotes((prev) => prev.filter((note) => note._id !== id));
-      } else {
-        const data = await response.json();
-        console.error("Delete failed", data);
-      }
-    } catch (err) {
-      console.error("Error deleting note:", err);
+      setNotes((prev) => prev.filter((note) => note._id !== id));
+      return true;
+    } catch (error) {
+      setError(error.message);
+      return false;
     }
   };
 
   useEffect(() => {
     fetchNotes();
-  }, []);
+  }, [fetchNotes]);
 
   return {
     notes,
-    setNotes,
     fetchNotes,
     createNote,
     updateNote,
     deleteNote,
+    isLoading,
+    error,
   };
 };
 

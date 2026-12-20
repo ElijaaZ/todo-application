@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import API_BASE_URL from "../api/apiConfig";
-import PaginationHook from "../hooks/PaginationHook";
+import { useState, useEffect, useCallback } from "react";
+import { apiRequest } from "../api/apiConfig";
+import PaginationHook from "./PaginationHook";
 
 const useTodoLogic = () => {
   const [todos, setTodos] = useState([]);
   const [expandedTodo, setExpandedTodo] = useState(null);
   const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const { currentItems, totalPages, currentPage, goToPage } =
     PaginationHook(todos);
@@ -14,94 +15,74 @@ const useTodoLogic = () => {
     setExpandedTodo((prev) => (prev === id ? null : id));
   };
 
-  const fetchTodos = async () => {
+  const fetchTodos = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
     try {
-      const response = await fetch(`${API_BASE_URL}/todos`, {
-        method: "GET",
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Backend error:", errorData);
-        throw new Error(errorData.message || "Failed to fetch todos");
-      }
-
-      const data = await response.json();
+      const data = await apiRequest("/todos");
       setTodos(data);
     } catch (error) {
-      console.error("Error fetching todos: ", error);
-      setError("Failed to fetch tasks for today.");
-      setTodos([]);
+      setError(error.message);
+    } finally {
+      setIsLoading(false);
     }
-  };
-
-  const deleteTodo = async (id) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) throw new Error("Failed to delete todo");
-
-      setTodos((prev) => prev.filter((todo) => todo._id !== id));
-    } catch (error) {
-      console.error("Error deleting todo:", error);
-    }
-  };
+  }, []);
 
   const createTodo = async (formData) => {
+    setError(null);
+
     try {
-      const response = await fetch(`${API_BASE_URL}/todos`, {
+      const todo = await apiRequest("/todos", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        body: formData,
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setTodos((prev) => [...prev, data]);
-        return true;
-      } else {
-        console.error("Create failed:", data);
-        return false;
-      }
+      setTodos((prev) => [...prev, todo]);
+      return true;
     } catch (error) {
-      console.error("Error creating todo:", error);
+      setError(error.message);
       return false;
     }
   };
 
   const updateTodo = async (id, updatedData) => {
+    setError(null);
+
     try {
-      const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
+      const todo = await apiRequest(`/todos/${id}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updatedData),
+        body: updatedData,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to update todo");
-      }
-
-      setTodos((prev) => prev.map((todo) => (todo._id === id ? data : todo)));
+      setTodos((prev) => prev.map((item) => (item._id === id ? todo : item)));
 
       return true;
     } catch (error) {
-      console.error("Error updating todo:", error);
+      setError(error.message);
+      return false;
+    }
+  };
+
+  const deleteTodo = async (id) => {
+    setError(null);
+
+    try {
+      await apiRequest(`/todos/${id}`, {
+        method: "DELETE",
+      });
+
+      setTodos((prev) => prev.filter((todo) => todo._id !== id));
+      return true;
+    } catch (error) {
+      setError(error.message);
       return false;
     }
   };
 
   useEffect(() => {
     fetchTodos();
-  }, []);
+  }, [fetchTodos]);
 
   return {
     todos,
@@ -111,9 +92,11 @@ const useTodoLogic = () => {
     goToPage,
     expandedTodo,
     toggleTodo,
-    deleteTodo,
+    fetchTodos,
     createTodo,
     updateTodo,
+    deleteTodo,
+    isLoading,
     error,
   };
 };
