@@ -1,5 +1,5 @@
 const errorHandler = require("./middleware/errorHandler");
-const notFound = require("./middleware/notFound");
+const requireDatabase = require("./middleware/requireDatabase");
 
 const express = require("express");
 const cors = require("cors");
@@ -28,11 +28,17 @@ app.get("/api/ping", (_req, res) => {
 });
 
 // Routes
-app.use("/api/todos", todoRoutes);
-app.use("/api/notes", noteRoutes);
+app.use("/api/todos", requireDatabase, todoRoutes);
+app.use("/api/notes", requireDatabase, noteRoutes);
 
 // Error handling
-app.use(notFound);
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
+
 app.use(errorHandler);
 
 module.exports = app;

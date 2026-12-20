@@ -3,7 +3,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 
 exports.createTodo = asyncHandler(async (req, res) => {
-  const { title, description, date } = req.body;
+  const { title, description, date } = req.body || {};
 
   const todo = await Todo.create({
     title,
@@ -36,7 +36,7 @@ exports.deleteTodo = asyncHandler(async (req, res) => {
 
 exports.updateTodo = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { title, description, date, completed } = req.body;
+  const { title, description, date, completed } = req.body || {};
 
   const updatedTodo = await Todo.findByIdAndUpdate(
     id,

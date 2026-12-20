@@ -3,7 +3,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 
 exports.createNote = asyncHandler(async (req, res) => {
-  const { title, description } = req.body;
+  const { title, description } = req.body || {};
 
   const note = await Note.create({
     title,
@@ -21,7 +21,7 @@ exports.getAllNotes = asyncHandler(async (req, res) => {
 
 exports.updateNote = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { title, description } = req.body;
+  const { title, description } = req.body || {};
 
   const updatedNote = await Note.findByIdAndUpdate(
     id,
