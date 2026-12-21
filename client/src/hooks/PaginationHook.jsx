@@ -1,22 +1,27 @@
-import { useState } from 'react'
+import { useState, useEffect } from "react";
 
 const UsePagination = (items, itemsPerPage = 7) => {
-    const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
 
-    const totalPages = Math.ceil(items.length / itemsPerPage);
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
 
-    const currentItems = items.slice(
-        (currentPage - 1) * itemsPerPage,
-        currentPage * itemsPerPage
-    );
+  useEffect(() => {
+    setPage(currentPage);
+  }, [currentPage]);
 
-    const goToPage = (page) => {
-        if (page < 1 || page > totalPages) return;
-        setCurrentPage(page);
+  const currentItems = items.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setPage(page);
     }
+  };
 
+  return { currentItems, totalPages, currentPage, goToPage };
+};
 
-  return { currentItems, totalPages, currentPage, goToPage }
-}
-
-export default UsePagination
+export default UsePagination;

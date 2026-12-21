@@ -4,16 +4,11 @@ import PaginationHook from "./PaginationHook";
 
 const useTodoLogic = () => {
   const [todos, setTodos] = useState([]);
-  const [expandedTodo, setExpandedTodo] = useState(null);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const { currentItems, totalPages, currentPage, goToPage } =
     PaginationHook(todos);
-
-  const toggleTodo = (id) => {
-    setExpandedTodo((prev) => (prev === id ? null : id));
-  };
 
   const fetchTodos = useCallback(async () => {
     setIsLoading(true);
@@ -90,8 +85,6 @@ const useTodoLogic = () => {
     totalPages,
     currentPage,
     goToPage,
-    expandedTodo,
-    toggleTodo,
     fetchTodos,
     createTodo,
     updateTodo,

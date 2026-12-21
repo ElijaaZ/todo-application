@@ -1,28 +1,42 @@
-import React from "react";
 import { useModal } from "../context/ModalContext";
-import CreateModal from "../Modals/CreateModal";
+import TodoForm from "../todos/TodoForm";
 import NoteModal from "../Notes/NoteModal";
 import ViewModal from "../Modals/ViewModal";
-import UpdateModal from "../Modals/UpdateModal";
+import styles from "../../styles/modal.module.css";
 
 const ModalManager = () => {
   const { activeModal, closeModal, modalData } = useModal();
 
-  if (!activeModal) return null;
-
   switch (activeModal) {
     case "create-todo":
+    case "edit-todo": {
+      const isEditing = activeModal === "edit-todo";
+
       return (
-        <CreateModal closeModal={closeModal} onCreate={modalData?.onCreate} />
+        <>
+          <div className={styles.modal_overlay} onClick={closeModal} />
+
+          <div className={styles.modal}>
+            <TodoForm
+              key={activeModal}
+              mode={isEditing ? "edit" : "create"}
+              initialData={isEditing ? modalData : undefined}
+              onSubmit={
+                isEditing
+                  ? (data) => modalData.onTodoUpdated(modalData._id, data)
+                  : modalData.onCreate
+              }
+              onClose={closeModal}
+            />
+
+            <button className={styles.close_btn} onClick={closeModal}>
+              X
+            </button>
+          </div>
+        </>
       );
-    case "edit-todo":
-      return (
-        <UpdateModal
-          closeModal={closeModal}
-          todo={modalData}
-          onTodoUpdated={modalData?.onTodoUpdated}
-        />
-      );
+    }
+
     case "view-todo":
       return (
         <ViewModal
@@ -31,8 +45,10 @@ const ModalManager = () => {
           onEdit={modalData?.onEdit}
         />
       );
+
     case "create-note":
       return <NoteModal onClose={closeModal} onCreate={modalData?.onCreate} />;
+
     default:
       return null;
   }

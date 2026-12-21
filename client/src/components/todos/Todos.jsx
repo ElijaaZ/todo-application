@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../../styles/todos.module.css";
 import Header from "../layout/Header";
 import TodoList from "./TodoList";
@@ -12,7 +11,6 @@ const Todos = () => {
     totalPages,
     currentPage,
     goToPage,
-    expandedTodo,
     deleteTodo,
     updateTodo,
     createTodo,
@@ -45,7 +43,6 @@ const Todos = () => {
 
         <TodoList
           todos={currentItems}
-          expandedTodo={expandedTodo}
           deleteTodo={deleteTodo}
           updateTodo={updateTodo}
         />

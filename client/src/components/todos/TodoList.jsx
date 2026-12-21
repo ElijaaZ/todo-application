@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from "react";
 import styles from "../../styles/todos.module.css";
 import { FaTrash } from "react-icons/fa";
 import { useModal } from "../context/ModalContext";
 
-const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
+const TodoList = ({ todos, deleteTodo, updateTodo }) => {
   const { openModal } = useModal();
 
   const handleEditClick = (todo) => {
@@ -16,11 +15,7 @@ const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
   const handleViewClick = (todo) => {
     openModal("view-todo", {
       ...todo,
-      onEdit: () =>
-        openModal("edit-todo", {
-          ...todo,
-          onTodoUpdated: updateTodo,
-        }),
+      onEdit: () => handleEditClick(todo),
     });
   };
 
@@ -39,12 +34,14 @@ const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
                 })
               }
             />
+
             <div
               className={styles.todoContent}
               onClick={() => handleViewClick(todo)}
             >
               <strong>{todo.title}</strong>
             </div>
+
             <div className={styles.todo_info}>
               <button
                 className={styles.edit_button}
@@ -52,24 +49,13 @@ const TodoList = ({ todos, expandedTodo, deleteTodo, updateTodo }) => {
               >
                 EDIT
               </button>
+
               <FaTrash
                 style={{ fontSize: "22px", color: "#ff6500" }}
                 onClick={() => deleteTodo(todo._id)}
               />
             </div>
           </div>
-
-          {expandedTodo === todo._id && (
-            <div className={styles.todoDetails}>
-              <p>
-                <strong>Description:</strong> {todo.description}
-              </p>
-              <p>
-                <strong>Date:</strong>{" "}
-                {new Date(todo.date).toLocaleDateString()}
-              </p>
-            </div>
-          )}
         </li>
       ))}
     </ul>

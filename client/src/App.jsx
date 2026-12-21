@@ -1,23 +1,31 @@
 import "./App.css";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import AppWrapper from "./components/layout/AppWrapper";
-import NotesPage from "./pages/NotesPage";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Todos from "./components/todos/Todos";
+import Notes from "./components/Notes/Notes";
 import { ModalProvider } from "./components/context/ModalContext";
 import ModalManager from "./components/layout/ModalManager";
 
 function App() {
   return (
     <ModalProvider>
-      <AppWrapper>
-        <Router>
+      <div className="app_wrapper">
+        <BrowserRouter>
           <ModalManager />
+
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/notes" element={<NotesPage />} />
+            <Route path="/" element={<Todos />} />
+
+            <Route
+              path="/notes"
+              element={
+                <div style={{ overflow: "auto", height: "100%" }}>
+                  <Notes />
+                </div>
+              }
+            />
           </Routes>
-        </Router>
-      </AppWrapper>
+        </BrowserRouter>
+      </div>
     </ModalProvider>
   );
 }

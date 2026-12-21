@@ -25,6 +25,13 @@ const NotesCard = ({ note, onUpdate, onDelete }) => {
   };
 
   const handleBlur = () => {
+    if (
+      title === (note.title || "") &&
+      description === (note.description || "")
+    ) {
+      return;
+    }
+
     onUpdate(note._id, { title, description });
   };
 
@@ -48,10 +55,7 @@ const NotesCard = ({ note, onUpdate, onDelete }) => {
         ref={textareaRef}
         className={styles.noteTextarea}
         value={description}
-        onChange={(e) => {
-          setDescription(e.target.value);
-          autoResize();
-        }}
+        onChange={(e) => setDescription(e.target.value)}
         onBlur={handleBlur}
         placeholder="Write your note..."
         rows={1}
